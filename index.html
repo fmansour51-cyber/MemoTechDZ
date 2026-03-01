@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مولّد مذكرة تخرج - تكنولوجيا وهندسة المعلومات</title>
+
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --line:rgba(255,255,255,.12);
+    --ink:#e5e7eb; --muted:#94a3b8; --brand:#0ea5a4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Arial;background:linear-gradient(180deg,#0b1022 0%, var(--bg) 65%);color:var(--ink)}
+  .top{position:sticky;top:0;z-index:10;background:rgba(15,23,42,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .top .inner{max-width:1100px;margin:0 auto;padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:10px;align-items:center}
+  .dot{width:10px;height:10px;border-radius:999px;background:var(--brand);box-shadow:0 0 18px rgba(14,165,164,.6)}
+  .muted{color:var(--muted);font-size:12px;line-height:1.7}
+  .wrap{max-width:1100px;margin:0 auto;padding:14px}
+  .panel{background:rgba(17,24,39,.85);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .col{flex:1 1 180px;min-width:180px}
+  .col2{flex:2 1 320px;min-width:260px}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  input,select{
+    width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);
+    background:#0b1220;color:var(--ink);font-size:14px
+  }
+  button{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:800;cursor:pointer}
+  .btn{background:var(--brand);color:#062a2a}
+  .btn2{background:#0b1220;color:var(--ink);border:1px solid var(--line)}
+  .nav{display:flex;gap:8px;flex-wrap:wrap}
+  .nav button{background:#0b1220;color:var(--ink);border:1px solid var(--line)}
+  .nav button.active{background:var(--brand);color:#062a2a;border-color:transparent}
+  .page{display:none;background:rgba(17,24,39,.85);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:12px}
+  .page.active{display:block}
+  .head{padding:16px;border-bottom:1px solid var(--line);background:linear-gradient(135deg, rgba(14,165,164,.16), rgba(17,24,39,0))}
+  .body{padding:16px}
+  h1{margin:0 0 8px;font-size:20px}
+  h2{margin:14px 0 8px;font-size:16px}
+  p,li{line-height:1.9}
+  textarea{
+    width:100%;min-height:160px;resize:vertical;padding:10px;border-radius:12px;border:1px solid var(--line);
+    background:#0b1220;color:var(--ink);font-size:14px;line-height:1.85
+  }
+  .two{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
+  .ref{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#0b1220;margin-bottom:10px}
+  .ref b{display:block;margin-bottom:4px}
+  .foot{padding:12px;text-align:center;color:var(--muted);font-size:12px}
+  @media print{
+    .top,.panel,.nav{display:none}
+    body{background:#fff;color:#000}
+    .page{display:block;border:0;margin:0;box-shadow:none}
+    .head{background:#fff}
+    textarea{border:1px solid #ddd;background:#fff;color:#000}
+    .ref{border:1px solid #ddd;background:#fff}
+  }
+</style>
+</head>
+
+<body>
+  <div class="top">
+    <div class="inner">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <div style="font-weight:900">مولّد مذكرة تخرج</div>
+          <div class="muted">علم المكتبات – تكنولوجيا وهندسة المعلومات (واجهة + إشكالية + مراجع)</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="active" data-page="cover">الواجهة</button>
+        <button data-page="problem">الإشكالية</button>
+        <button data-page="refs">المراجع</button>
+        <button class="btn2" onclick="window.print()">طباعة PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- لوحة التحكم -->
+    <div class="panel">
+      <div class="row">
+        <div class="col2">
+          <label>اسم الطالب(ة)</label>
+          <input id="student" placeholder="مثال: فتحي منصور" />
+        </div>
+        <div class="col">
+          <label>السنة الجامعية</label>
+          <input id="year" value="2025/2026" />
+        </div>
+        <div class="col2">
+          <label>اختر موضوع المذكرة (مواضيع مقترحة للتخصص)</label>
+          <select id="topicSelect"></select>
+        </div>
+        <div class="col">
+          <button class="btn" id="gen">توليد الصفحات</button>
+        </div>
+      </div>
+      <div class="muted" style="margin-top:8px">
+        الجامعة: <b>جامعة زيان عاشور – الجلفة</b> • الكلية: <b>العلوم الاجتماعية والإنسانية</b> • القسم: <b>علم المكتبات والإعلام والاتصال</b><br>
+        المشرف (ثابت): <b>د. خنفر</b> • بعد التوليد تقدر تعدّل النصوص مباشرة في الخانات.
+      </div>
+    </div>
+
+    <!-- الصفحة 1: الواجهة -->
+    <section class="page active" id="cover">
+      <div class="head">
+        <h1>الواجهة</h1>
+        <div class="muted">جاهزة للطباعة كـ PDF (عدّل النص إذا حبيت)</div>
+      </div>
+      <div class="body">
+        <textarea id="coverText"></textarea>
+        <div class="foot">صفحة 1</div>
+      </div>
+    </section>
+
+    <!-- الصفحة 2: الإشكالية -->
+    <section class="page" id="problem">
+      <div class="head">
+        <h1>الإشكالية والتساؤلات والفرضيات</h1>
+        <div class="muted">تتولد تلقائيًا حسب الموضوع المختار</div>
+      </div>
+      <div class="body two">
+        <div>
+          <h2>الإشكالية</h2>
+          <textarea id="problemText"></textarea>
+        </div>
+        <div>
+          <h2>التساؤلات الفرعية</h2>
+          <textarea id="questionsText"></textarea>
+        </div>
+        <div>
+          <h2>الفرضيات</h2>
+          <textarea id="hypoText"></textarea>
+        </div>
+        <div>
+          <h2>حدود الدراسة (اختياري)</h2>
+          <textarea id="limitsText"></textarea>
+        </div>
+        <div class="foot" style="grid-column:1/-1">صفحة 2</div>
+      </div>
+    </section>
+
+    <!-- الصفحة 3: المراجع -->
+    <section class="page" id="refs">
+      <div class="head">
+        <h1>المصادر والمراجع</h1>
+        <div class="muted">15 مرجع (قالب قابل للتعديل)</div>
+      </div>
+      <div class="body">
+        <div id="refsBox"></div>
+        <div class="muted">
+          ملاحظة: المراجع نموذجية. من الأفضل تدقيقها وتكييفها حسب موضوعك وصيغة القسم (APA/MLA).
+        </div>
+        <div class="foot">صفحة 3</div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+  // تنقل بين الصفحات
+  const navBtns = document.querySelectorAll(".nav button[data-page]");
+  const pages = document.querySelectorAll(".page");
+  function showPage(id){
+    pages.forEach(p => p.classList.toggle("active", p.id===id));
+    navBtns.forEach(b => b.classList.toggle("active", b.dataset.page===id));
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  navBtns.forEach(b => b.addEventListener("click", ()=>showPage(b.dataset.page)));
+
+  // بيانات ثابتة
+  const UNI_BLOCK = `جامعة زيان عاشور – الجلفة
+كلية العلوم الاجتماعية والإنسانية
+قسم علم المكتبات والإعلام والاتصال`;
+  const SUPERVISOR = "د. خنفر";
+
+  function studentName(){ return (document.getElementById("student").value || "............................"); }
+  function yearVal(){ return (document.getElementById("year").value || "2025/2026"); }
+
+  // مراجع عامة (قاعدة مشتركة) - 15 مرجع
+  const baseRefs = [
+    `Creswell, J. W. (2014). Research Design: Qualitative, Quantitative, and Mixed Methods Approaches.`,
+    `Yin, R. K. (2018). Case Study Research and Applications.`,
+    `Laudon, K. C., & Laudon, J. P. (2016). Management Information Systems.`,
+    `Nielsen, J. (1994). Usability Engineering.`,
+    `Parasuraman, A., Zeithaml, V. A., & Berry, L. L. (1988). SERVQUAL.`,
+    `Davis, F. D. (1989). Technology Acceptance Model (TAM).`,
+    `Rogers, E. M. (2003). Diffusion of Innovations.`,
+    `ISO/IEC 27001. Information Security Management Systems — Requirements.`,
+    `Chaffey, D. (2015). Digital Business and E-Commerce Management.`,
+    `Russell, S., & Norvig, P. (2010). Artificial Intelligence: A Modern Approach.`,
+    `Goodfellow, I., Bengio, Y., & Courville, A. (2016). Deep Learning.`,
+    `Mitchell, T. (1997). Machine Learning.`,
+    `Witten, I. H., Frank, E., & Hall, M. A. (2011). Data Mining: Practical Machine Learning Tools.`,
+    `Buckland, M. (1991). Information and Information Systems (مدخل مفاهيمي).`,
+    `الموقع/التقارير الرسمية للمؤسسة محل الدراسة (سنة الولوج: ....).`
+  ];
+
+  // مواضيع مقترحة (جاهزة)
+  // كل موضوع: title + problem + questions + hypotheses + (تعديلات بسيطة على المراجع إن لزم)
+  const TOPICS = [
+    {
+      id: "chatgpt_lib",
+      name: "ChatGPT في خدمات المكتبات الجامعية",
+      title: "أثر استخدام ChatGPT في تحسين الخدمات المعلوماتية بالمكتبات الجامعية",
+      problem: `في ظل التطور السريع لتقنيات الذكاء الاصطناعي التوليدي، ظهر ChatGPT كأداة قادرة على دعم عمليات الإرشاد المعلوماتي
+وتسهيل الوصول إلى المعلومات والإجابة عن استفسارات المستفيدين بسرعة.
+وتتمثل إشكالية الدراسة في قياس مدى مساهمة ChatGPT في تحسين جودة الخدمات المعلوماتية داخل المكتبات الجامعية
+من حيث السرعة والدقة ورضا المستفيد، مع مراعاة الجوانب الأخلاقية والمهنية وأمن المعلومات.
+
+السؤال الرئيس:
+إلى أي مدى يساهم توظيف ChatGPT في تحسين جودة الخدمات المعلوماتية بالمكتبات الجامعية؟`,
+      questions: `1) ما مفهوم ChatGPT وكيف يعمل (بشكل مبسط)؟
+2) ما مجالات توظيف ChatGPT في المكتبات الجامعية (الإرشاد، البحث، الأسئلة المتكررة...)؟
+3) ما أثر ChatGPT على سرعة الاستجابة ودقة المعلومات ورضا المستفيدين؟
+4) ما المخاطر والتحديات (الأخطاء، الانتحال، الخصوصية، التحيز) المرتبطة باستخدام ChatGPT؟
+5) ما الضوابط المهنية والأخلاقية المقترحة لاستخدام ChatGPT داخل خدمات المكتبة؟
+6) ما المقترحات العملية لتعظيم الفائدة وتقليل المخاطر؟`,
+      hypo: `1) يساهم ChatGPT في تحسين جودة الخدمة من حيث السرعة وتوفر المعلومة.
+2) يؤثر توظيف ChatGPT إيجابياً على رضا المستفيدين عند دمجه ضمن مسار خدمة واضح.
+3) وجود مراجعة/تحقق بشري يقلل الأخطاء ويرفع موثوقية النتائج.
+4) ترتفع المخاطر عند غياب الضوابط والمعايير المهنية وحماية الخصوصية.
+5) نجاح توظيف ChatGPT يتطلب تكوين العاملين ورفع الوعي المعلوماتي للمستفيدين.`,
+      refTweaks: [
+        { index: 13, value: "OpenAI. (سنة الولوج: ....). معلومات/توثيق حول ChatGPT (الموقع الرسمي)." },
+        { index: 14, value: "مقال/تقرير علمي حول استخدام نماذج اللغة الكبيرة في خدمات المعلومات (عدّل حسب المصدر)." }
+      ]
+    },
+    {
+      id: "ai_retrieval",
+      name: "التعلم الآلي وتحسين استرجاع المعلومات",
+      title: "استخدام تقنيات التعلم الآلي في تحسين استرجاع المعلومات بالمكتبات الرقمية",
+      problem: `تعاني أنظمة الاسترجاع التقليدية أحياناً من محدودية الدقة في تمثيل احتياجات المستفيدين، خاصة مع تزايد حجم البيانات.
+تتيح تقنيات التعلم الآلي تحسين ترتيب النتائج والتوصية وتخصيص البحث وفق سلوك المستخدم.
+وتتمثل الإشكالية في تحديد أثر توظيف التعلم الآلي على جودة الاسترجاع داخل المكتبات الرقمية.`,
+      questions: `1) ما واقع نظم استرجاع المعلومات المعتمدة بالمكتبة الرقمية؟
+2) كيف تساهم تقنيات التعلم الآلي في تحسين الترتيب (Ranking) والتوصية؟
+3) ما مؤشرات قياس جودة الاسترجاع (الدقة/الاسترجاع/زمن الاستجابة)؟
+4) ما متطلبات البيانات والتوسيم/التنظيف اللازمة لنجاح النموذج؟
+5) ما التحديات (التحيز، الخصوصية، نقص البيانات)؟`,
+      hypo: `1) يؤدي توظيف التعلم الآلي إلى تحسين دقة الاسترجاع وتقليل النتائج غير الملائمة.
+2) تزيد التوصية الذكية من رضا المستفيد وفعالية البحث.
+3) تؤثر جودة البيانات وتوازنها مباشرة في أداء نماذج التعلم الآلي.
+4) تتطلب الحلول الناجحة إطاراً لأمن البيانات والخصوصية.`,
+      refTweaks: []
+    },
+    {
+      id: "auto_cataloging",
+      name: "الفهرسة الآلية بالذكاء الاصطناعي",
+      title: "توظيف الذكاء الاصطناعي في تطوير نظم الفهرسة الآلية بالمكتبات الجامعية",
+      problem: `تستلزم الفهرسة التقليدية وقتاً وجهداً كبيرين، ومع تزايد الإنتاج المعرفي تظهر الحاجة إلى أتمتة عمليات الوصف الموضوعي.
+يمكن للذكاء الاصطناعي (معالجة اللغة الطبيعية/التصنيف) دعم توليد رؤوس الموضوعات والكلمات المفتاحية تلقائياً.
+الإشكالية تتمثل في قياس مدى فعالية الفهرسة الآلية مقارنة بالفهرسة البشرية وتأثيرها على جودة الخدمة.`,
+      questions: `1) ما مفهوم الفهرسة الآلية وما أدواتها؟
+2) ما مدى دقة التصنيف واستخراج الكلمات المفتاحية مقارنة بالتدخل البشري؟
+3) ما أثر الفهرسة الآلية على زمن المعالجة وتحديث الفهارس؟
+4) ما الضوابط المعيارية (قواعد الفهرسة/المكانز) اللازمة للنجاح؟
+5) ما التحديات المتعلقة باللغة العربية والبيانات؟`,
+      hypo: `1) تقلل الفهرسة الآلية زمن المعالجة وتسرّع إتاحة الموارد.
+2) تتحسن جودة الفهرسة عند الجمع بين الذكاء الاصطناعي والمراجعة البشرية.
+3) تمثل اللغة العربية ونقص البيانات المصنفة تحدياً رئيسياً للدقة.
+4) يؤثر الالتزام بالمعايير والمكانز على جودة نتائج الفهرسة.`,
+      refTweaks: []
+    },
+    {
+      id: "cloud_libraries",
+      name: "الحوسبة السحابية في إدارة المكتبات",
+      title: "أثر الحوسبة السحابية على كفاءة نظم إدارة المكتبات: دراسة تقييمية",
+      problem: `أصبح الاعتماد على الحلول السحابية خياراً شائعاً لتقليل التكلفة وتحسين التوافر والنسخ الاحتياطي.
+غير أن الانتقال إلى السحابة يطرح إشكالات تتعلق بالأمن والاعتمادية والحوكمة.
+الإشكالية تتمثل في قياس أثر اعتماد الحوسبة السحابية على كفاءة نظم إدارة المكتبات وجودة الخدمة.`,
+      questions: `1) ما دوافع اعتماد السحابة في نظم المكتبات؟
+2) ما أثرها على التوافر والأداء وتجربة المستخدم؟
+3) ما المخاطر (الأمن، انقطاع الخدمة، الاعتماد على المزود)؟
+4) ما متطلبات الحوكمة والسياسات عند التعاقد؟
+5) ما مؤشرات التقييم المقترحة لكفاءة النظام؟`,
+      hypo: `1) ترفع السحابة من التوافر والمرونة مقارنة بالحلول المحلية.
+2) تتأثر الكفاءة بقدرة المؤسسة على إدارة الحوكمة والأمن.
+3) تمثل إدارة الصلاحيات والنسخ الاحتياطي عوامل حاسمة للنجاح.
+4) يقلل التخطيط الجيد للمخاطر من آثار الانقطاع والاعتماد على المزود.`,
+      refTweaks: []
+    },
+    {
+      id: "rfid_iot",
+      name: "RFID/إنترنت الأشياء في المكتبات الذكية",
+      title: "توظيف RFID وإنترنت الأشياء في تحسين إدارة الإعارة والخدمات بالمكتبات الجامعية",
+      problem: `تسعى المكتبات الذكية إلى تحسين إدارة المقتنيات وتسهيل الإعارة والجرد عبر تقنيات مثل RFID وإنترنت الأشياء.
+الإشكالية تتمثل في معرفة أثر هذه التقنيات على كفاءة العمليات وجودة الخدمة ورضا المستفيدين، مع تحليل التكاليف والتحديات.`,
+      questions: `1) ما واقع استخدام RFID/IoT في المكتبات الجامعية؟
+2) ما أثرها على الجرد وتتبع المقتنيات وتقليل الفقد؟
+3) كيف تنعكس على تجربة المستفيد (الإعارة الذاتية/الانتظار)؟
+4) ما المتطلبات التقنية والبنية التحتية اللازمة؟
+5) ما مخاطر الخصوصية والأمن عند تتبع الاستخدام؟`,
+      hypo: `1) تساهم RFID/IoT في تقليل أخطاء الجرد وتسريع الإعارة.
+2) تقلل الخدمات الذاتية زمن الانتظار وترفع رضا المستفيد.
+3) ترتبط الفعالية بتكامل النظام والتكوين والصيانة.
+4) يتطلب التتبع سياسات واضحة لحماية الخصوصية والأمن.`,
+      refTweaks: []
+    },
+    {
+      id: "cyber_security",
+      name: "الأمن السيبراني في المكتبات الرقمية",
+      title: "تقييم مستوى الأمن السيبراني في المكتبات الرقمية: دراسة تشخيصية",
+      problem: `تعتمد المكتبات الرقمية على منصات وخدمات إلكترونية، ما يجعلها عرضة لمخاطر مثل الاختراق وتسريب البيانات وانقطاع الخدمة.
+الإشكالية تتمثل في تشخيص مستوى الأمن السيبراني في المكتبات الرقمية وتحديد الثغرات والإجراءات المقترحة للتحسين.`,
+      questions: `1) ما أهم أصول المعلومات بالمكتبة الرقمية (بيانات، أنظمة، مستخدمون)؟
+2) ما أنواع التهديدات الأكثر شيوعاً؟
+3) ما مدى تطبيق سياسات الأمن (صلاحيات، نسخ احتياطي، تحديثات)؟
+4) ما وعي العاملين والمستفيدين بممارسات الأمن؟
+5) ما خطة تحسين مقترحة وفق معايير/إطار مناسب؟`,
+      hypo: `1) يؤدي ضعف السياسات وتحديث الأنظمة إلى ارتفاع المخاطر.
+2) يساهم تطبيق معايير أمن المعلومات في تحسين الثقة واستمرارية الخدمة.
+3) يرتبط مستوى الأمن بوعي الموارد البشرية وتدريبها.
+4) تحسين النسخ الاحتياطي وإدارة الصلاحيات يقلل أثر الحوادث.`,
+      refTweaks: []
+    },
+    {
+      id: "digital_transform",
+      name: "التحول الرقمي ورضا المستفيدين",
+      title: "أثر التحول الرقمي على رضا المستفيدين وجودة الخدمات بالمكتبات الجامعية الجزائرية",
+      problem: `يهدف التحول الرقمي إلى تطوير الخدمات وتسهيل الوصول للمعلومة عبر المنصات الإلكترونية.
+الإشكالية تتمثل في قياس أثر هذا التحول على رضا المستفيدين وجودة الخدمات من حيث السرعة والدقة وسهولة الاستخدام.`,
+      questions: `1) ما مستوى رقمنة الخدمات بالمكتبة محل الدراسة؟
+2) ما أثر الخدمات الرقمية على رضا المستفيدين؟
+3) ما العوائق التقنية والتنظيمية التي تحد من جودة الخدمة؟
+4) ما دور قابلية الاستخدام وتجربة المستخدم؟
+5) ما المقترحات لتحسين الخدمات الرقمية؟`,
+      hypo: `1) يساهم التحول الرقمي في رفع جودة الخدمة ورضا المستفيدين.
+2) تتحسن النتائج عند تطوير الواجهة وقابلية الاستخدام.
+3) تعيق البنية التحتية والتكوين تحقيق الاستفادة الكاملة.
+4) يتطلب النجاح حوكمة واضحة وخطة تطوير مستمرة.`,
+      refTweaks: []
+    }
+  ];
+
+  // تعبئة القائمة
+  const topicSelect = document.getElementById("topicSelect");
+  TOPICS.forEach(t=>{
+    const opt = document.createElement("option");
+    opt.value = t.id;
+    opt.textContent = t.name;
+    topicSelect.appendChild(opt);
+  });
+  topicSelect.value = "chatgpt_lib";
+
+  function buildCover(title){
+    return `
+الجمهورية الجزائرية الديمقراطية الشعبية
+وزارة التعليم العالي والبحث العلمي
+
+${UNI_BLOCK}
+
+مذكرة تخرج لنيل شهادة الليسانس/الماستر
+تخصص: تكنولوجيا وهندسة المعلومات (يمكن تعديله)
+
+عنوان المذكرة:
+${title}
+
+إعداد الطالب(ة): ${studentName()}
+تحت إشراف: ${SUPERVISOR}
+
+السنة الجامعية: ${yearVal()}
+`.trim();
+  }
+
+  function buildLimits(){
+    return `
+الحدود المكانية: (اسم المكتبة/المؤسسة) ...........................................
+الحدود الزمانية: (مثلاً 2024–2026) ...............................................
+الحدود الموضوعية: دراسة أثر الموضوع على جودة الخدمات المعلوماتية وتجربة المستفيد.
+`.trim();
+  }
+
+  function applyRefTweaks(refs, tweaks){
+    const out = refs.slice();
+    (tweaks||[]).forEach(t=>{
+      if (t && Number.isInteger(t.index) && t.index >= 0 && t.index < out.length) out[t.index] = t.value;
+    });
+    return out;
+  }
+
+  function renderRefs(list){
+    const box = document.getElementById("refsBox");
+    box.innerHTML = "";
+    list.forEach((r,i)=>{
+      const div = document.createElement("div");
+      div.className = "ref";
+      div.innerHTML = `<b>${i+1})</b><div>${r}</div>`;
+      box.appendChild(div);
+    });
+  }
+
+  // توليد
+  document.getElementById("gen").addEventListener("click", ()=>{
+    const id = topicSelect.value;
+    const topic = TOPICS.find(x=>x.id===id) || TOPICS[0];
+
+    const cover = buildCover(topic.title);
+    const limits = buildLimits();
+    const refs = applyRefTweaks(baseRefs, topic.refTweaks);
+
+    document.getElementById("coverText").value = cover;
+    document.getElementById("problemText").value = topic.problem;
+    document.getElementById("questionsText").value = topic.questions;
+    document.getElementById("hypoText").value = topic.hypo;
+    document.getElementById("limitsText").value = limits;
+    renderRefs(refs);
+
+    showPage("cover");
+  });
+
+  // توليد أولي عند فتح الصفحة
+  (function init(){
+    const topic = TOPICS.find(x=>x.id==="chatgpt_lib") || TOPICS[0];
+    document.getElementById("coverText").value = buildCover(topic.title);
+    document.getElementById("problemText").value = topic.problem;
+    document.getElementById("questionsText").value = topic.questions;
+    document.getElementById("hypoText").value = topic.hypo;
+    document.getElementById("limitsText").value = buildLimits();
+    renderRefs(applyRefTweaks(baseRefs, topic.refTweaks));
+  })();
+</script>
+</body>
+      </html>
